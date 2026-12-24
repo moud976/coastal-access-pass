@@ -1,0 +1,20 @@
+# Dépendances et build
+node_modules/
+
+# Environnement local et données
+.env
+data/
+uploads/
+*.log
+
+# Fichiers système du répertoire personnel
+.android/
+.cache/
+.gemini/
+.gradle/
+.npm/
+.bash_logout
+.bashrc
+.profile
+.gitconfig
+.ssh/

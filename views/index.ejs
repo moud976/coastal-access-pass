@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pass Accès Littoral — Réservation</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
+    body { margin: 0; padding: 2rem 1rem; }
+    .container { max-width: 780px; margin: 0 auto; display: grid; gap: 1.5rem; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    h1, h2 { margin-top: 0; }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .badge { font-size: 0.78rem; padding: 0.25rem 0.6rem; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
+    input, select { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 1rem; font-size: 1rem; }
+    button { background: #0284c7; color: #fff; border: none; padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #0369a1; }
+    .error { background: #fee2e2; color: #991b1b; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
+    a { color: #0284c7; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="badges">
+        <% if (flags.stripeMock) { %><span class="badge warn">STRIPE_MOCK actif</span><% } %>
+        <% if (flags.iglooMock) { %><span class="badge warn">IGLOO_MOCK actif</span><% } %>
+        <% if (flags.bypassSolarHours) { %><span class="badge warn">BYPASS_SOLAR_HOURS actif</span><% } %>
+      </div>
+      <h1>Pass Accès Littoral</h1>
+      <p>Obtenez votre code PIN temporaire igloohome pour accéder au site.</p>
+      <p style="font-size: 0.9rem;"><a href="/admin">Espace Administration →</a></p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Conditions Solaires</h2>
+        <p><strong>Lever du soleil :</strong> <%= solar.sunriseFormatted %></p>
+        <p><strong>Coucher du soleil :</strong> <%= solar.sunsetFormatted %></p>
+        <p>
+          <strong>Statut accès :</strong>
+          <% if (solar.allowed) { %>
+            <span class="badge">Autorisé <%= solar.bypassed ? '(Bypass local)' : '' %></span>
+          <% } else { %>
+            <span class="badge warn">Fermé (hors heures solaires)</span>
+          <% } %>
+        </p>
+      </div>
+
+      <div class="card">
+        <h2>Marées du jour (<%= tide.date %>)</h2>
+        <p><strong>Coefficient :</strong> <%= tide.coefficient %> (<%= tide.source %>)</p>
+        <p style="font-size: 0.88rem; color: #475569;"><%= tide.advisory %></p>
+        <table>
+          <thead>
+            <tr><th>Heure</th><th>Type</th><th>Hauteur</th></tr>
+          </thead>
+          <tbody>
+            <% tide.events.forEach(ev => { %>
+              <tr>
+                <td><%= ev.time %></td>
+                <td><%= ev.type === 'high' ? 'Pleine mer' : 'Basse mer' %></td>
+                <td><%= ev.heightMeters != null ? ev.heightMeters + ' m' : '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Commander un Pass (<%= (priceCents / 100).toFixed(2) %> €)</h2>
+      <% if (error) { %>
+        <div class="error"><%= error %></div>
+      <% } %>
+      <form action="/checkout" method="POST">
+        <label for="customerName">Nom complet</label>
+        <input id="customerName" name="customerName" type="text" required placeholder="Jean Dupont" />
+
+        <label for="customerEmail">Adresse e-mail</label>
+        <input id="customerEmail" name="customerEmail" type="email" required placeholder="jean@exemple.fr" />
+
+        <label for="durationHours">Durée d'accès</label>
+        <select id="durationHours" name="durationHours">
+          <option value="2">2 heures</option>
+          <option value="4" selected>4 heures</option>
+          <option value="8">8 heures</option>
+          <option value="12">12 heures</option>
+        </select>
+
+        <button type="submit">
+          <%= flags.stripeMock ? 'Générer le Pass (Mode Test Local)' : 'Payer avec Stripe' %>
+        </button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

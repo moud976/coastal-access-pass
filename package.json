@@ -1,0 +1,26 @@
+{
+  "name": "coastal-access-pass",
+  "version": "1.0.0",
+  "description": "Application de gestion de pass d'accès avec marées, heures solaires, paiement Stripe et serrure connectée igloohome",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.7.0",
+    "dotenv": "^16.4.7",
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "helmet": "^8.0.0",
+    "multer": "^1.4.5-lts.1",
+    "stripe": "^17.5.0",
+    "suncalc": "^1.9.0",
+    "zod": "^3.24.1"
+  },
+  "allowScripts": {
+    "better-sqlite3@11.10.0": true
+  }
+}

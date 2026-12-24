@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Votre Pass d'Accès</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
+    body { margin: 0; padding: 2rem 1rem; }
+    .container { max-width: 620px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    .pin-box { background: #0f172a; color: #38bdf8; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.25rem; text-align: center; padding: 1.25rem; border-radius: 10px; margin: 1.25rem 0; }
+    .status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
+    .status.active { background: #dcfce7; color: #166534; }
+    .status.revoked { background: #fee2e2; color: #991b1b; }
+    .status.pending { background: #fef3c7; color: #92400e; }
+    a { color: #0284c7; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <p><a href="/">← Retour à l'accueil</a></p>
+      <h1>Pass d'accès #<%= pass.id.slice(0, 8) %></h1>
+      <p>
+        Statut :
+        <span class="status <%= pass.status %>"><%= pass.status.toUpperCase() %></span>
+      </p>
+
+      <% if (pass.status === 'active' && pass.pin_code) { %>
+        <div class="pin-box"><%= pass.pin_code %></div>
+        <p style="text-align: center; color: #475569; font-size: 0.9rem;">
+          Code PIN igloohome <%= flags.iglooMock ? '(simulé localement)' : '' %>
+        </p>
+      <% } else if (pass.status === 'revoked') { %>
+        <p style="color: #991b1b; font-weight: 600;">Ce pass a été révoqué.</p>
+      <% } else { %>
+        <p>En attente de confirmation du paiement...</p>
+      <% } %>
+
+      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 1.25rem 0;" />
+      <p><strong>Titulaire :</strong> <%= pass.customer_name %> (<%= pass.customer_email %>)</p>
+      <p><strong>Valide du :</strong> <%= new Date(pass.valid_from).toLocaleString('fr-FR') %></p>
+      <p><strong>Valide jusqu'au :</strong> <%= new Date(pass.valid_until).toLocaleString('fr-FR') %></p>
+      <p><strong>Heures solaires :</strong> <%= solar.sunriseFormatted %> – <%= solar.sunsetFormatted %></p>
+      <p><strong>Coefficient de marée :</strong> <%= tide.coefficient %></p>
+    </div>
+  </div>
+</body>
+</html>
