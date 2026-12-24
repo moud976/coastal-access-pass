@@ -5,57 +5,164 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pass Accès Littoral — Réservation</title>
   <style>
-    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
-    body { margin: 0; padding: 2rem 1rem; }
-    .container { max-width: 780px; margin: 0 auto; display: grid; gap: 1.5rem; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-    h1, h2 { margin-top: 0; }
-    .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-    .badge { font-size: 0.78rem; padding: 0.25rem 0.6rem; border-radius: 999px; background: #e0f2fe; color: #0369a1; font-weight: 600; }
+    :root {
+      --navy: #0b1f3a;
+      --ocean: #0284c7;
+      --ocean-dark: #0369a1;
+      --foam: #e0f2fe;
+      --bg: #f0f7ff;
+      --card: #ffffff;
+      --border: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background: linear-gradient(180deg, #e0f2fe 0%, var(--bg) 320px, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #0f3a60 60%, var(--ocean-dark) 100%);
+      color: #fff;
+      padding: 2.25rem 1.25rem 3.5rem;
+    }
+    .hero-inner {
+      max-width: 880px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .hero h1 { margin: 0.4rem 0 0.35rem; font-size: clamp(1.6rem, 3vw, 2.2rem); letter-spacing: -0.02em; }
+    .hero p { margin: 0; color: #bae6fd; max-width: 520px; }
+    .admin-link {
+      color: #e0f2fe;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 0.9rem;
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.15s;
+    }
+    .admin-link:hover { background: rgba(255, 255, 255, 0.18); }
+    .badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .badge {
+      font-size: 0.75rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      display: inline-block;
+    }
     .badge.warn { background: #fef3c7; color: #92400e; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
-    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.9rem; }
-    input, select { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; margin-bottom: 1rem; font-size: 1rem; }
-    button { background: #0284c7; color: #fff; border: none; padding: 0.75rem 1.25rem; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
-    button:hover { background: #0369a1; }
-    .error { background: #fee2e2; color: #991b1b; padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
-    th, td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
-    a { color: #0284c7; text-decoration: none; }
+    .container {
+      max-width: 880px;
+      margin: -2rem auto 3rem;
+      padding: 0 1rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 8px 24px -12px rgba(11, 31, 58, 0.12);
+    }
+    h2 { margin: 0 0 1rem; font-size: 1.15rem; color: var(--navy); display: flex; align-items: center; gap: 0.5rem; }
+    .stat-row { display: flex; justify-content: space-between; padding: 0.5rem 0; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+    .stat-row:last-of-type { border-bottom: none; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.5rem 0.4rem; border-bottom: 1px solid #f1f5f9; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.35rem; font-size: 0.88rem; color: var(--navy); }
+    input, select {
+      width: 100%;
+      padding: 0.7rem 0.85rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #f8fafc;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--ocean); background: #fff; }
+    button {
+      margin-top: 1rem;
+      width: 100%;
+      background: linear-gradient(135deg, var(--ocean) 0%, var(--ocean-dark) 100%);
+      color: #fff;
+      border: none;
+      padding: 0.9rem 1.4rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+    }
+    button:hover { filter: brightness(1.06); }
+    .error { background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 10px; margin-bottom: 1rem; font-weight: 500; }
+    .price-pill { background: var(--foam); color: var(--ocean-dark); font-size: 0.9rem; font-weight: 700; padding: 0.25rem 0.75rem; border-radius: 999px; margin-left: auto; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <div class="badges">
-        <% if (flags.stripeMock) { %><span class="badge warn">STRIPE_MOCK actif</span><% } %>
-        <% if (flags.iglooMock) { %><span class="badge warn">IGLOO_MOCK actif</span><% } %>
-        <% if (flags.bypassSolarHours) { %><span class="badge warn">BYPASS_SOLAR_HOURS actif</span><% } %>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="badges">
+          <% if (flags.stripeMock) { %><span class="badge warn">STRIPE_MOCK</span><% } %>
+          <% if (flags.iglooMock) { %><span class="badge warn">IGLOO_MOCK</span><% } %>
+          <% if (flags.bypassSolarHours) { %><span class="badge warn">BYPASS_SOLAR_HOURS</span><% } %>
+        </div>
+        <h1>⚓ Pass Accès Littoral</h1>
+        <p>Réservez votre accès journalier et recevez instantanément votre code PIN temporaire igloohome.</p>
       </div>
-      <h1>Pass Accès Littoral</h1>
-      <p>Obtenez votre code PIN temporaire igloohome pour accéder au site.</p>
-      <p style="font-size: 0.9rem;"><a href="/admin">Espace Administration →</a></p>
+      <a class="admin-link" href="/admin">Administration →</a>
     </div>
+  </header>
 
+  <main class="container">
     <div class="grid">
-      <div class="card">
-        <h2>Conditions Solaires</h2>
-        <p><strong>Lever du soleil :</strong> <%= solar.sunriseFormatted %></p>
-        <p><strong>Coucher du soleil :</strong> <%= solar.sunsetFormatted %></p>
-        <p>
-          <strong>Statut accès :</strong>
+      <section class="card">
+        <h2>☀️ Conditions Solaires</h2>
+        <div class="stat-row">
+          <span>Lever du soleil</span>
+          <strong><%= solar.sunriseFormatted %></strong>
+        </div>
+        <div class="stat-row">
+          <span>Coucher du soleil</span>
+          <strong><%= solar.sunsetFormatted %></strong>
+        </div>
+        <div class="stat-row">
+          <span>Fuseau horaire</span>
+          <strong><%= solar.timeZone || 'Europe/Paris' %></strong>
+        </div>
+        <div class="stat-row">
+          <span>Statut d'accès</span>
           <% if (solar.allowed) { %>
             <span class="badge">Autorisé <%= solar.bypassed ? '(Bypass local)' : '' %></span>
           <% } else { %>
-            <span class="badge warn">Fermé (hors heures solaires)</span>
+            <span class="badge warn">Fermé</span>
           <% } %>
-        </p>
-      </div>
+        </div>
+      </section>
 
-      <div class="card">
-        <h2>Marées du jour (<%= tide.date %>)</h2>
-        <p><strong>Coefficient :</strong> <%= tide.coefficient %> (<%= tide.source %>)</p>
-        <p style="font-size: 0.88rem; color: #475569;"><%= tide.advisory %></p>
+      <section class="card">
+        <h2>🌊 Marées du jour (<%= tide.date %>)</h2>
+        <div class="stat-row">
+          <span>Coefficient</span>
+          <strong><%= tide.coefficient %> <small style="color: var(--muted); font-weight: 400;">(<%= tide.source %>)</small></strong>
+        </div>
+        <p style="font-size: 0.86rem; color: var(--muted); margin: 0.5rem 0 0.75rem;"><%= tide.advisory %></p>
         <table>
           <thead>
             <tr><th>Heure</th><th>Type</th><th>Hauteur</th></tr>
@@ -63,41 +170,49 @@
           <tbody>
             <% tide.events.forEach(ev => { %>
               <tr>
-                <td><%= ev.time %></td>
-                <td><%= ev.type === 'high' ? 'Pleine mer' : 'Basse mer' %></td>
+                <td><strong><%= ev.time %></strong></td>
+                <td><%= ev.type === 'high' ? '▲ Pleine mer' : '▼ Basse mer' %></td>
                 <td><%= ev.heightMeters != null ? ev.heightMeters + ' m' : '-' %></td>
               </tr>
             <% }) %>
           </tbody>
         </table>
-      </div>
+      </section>
     </div>
 
-    <div class="card">
-      <h2>Commander un Pass (<%= (priceCents / 100).toFixed(2) %> €)</h2>
+    <section class="card">
+      <h2>
+        🔑 Commander un Pass
+        <span class="price-pill"><%= (priceCents / 100).toFixed(2) %> €</span>
+      </h2>
       <% if (error) { %>
         <div class="error"><%= error %></div>
       <% } %>
       <form action="/checkout" method="POST">
-        <label for="customerName">Nom complet</label>
-        <input id="customerName" name="customerName" type="text" required placeholder="Jean Dupont" />
-
-        <label for="customerEmail">Adresse e-mail</label>
-        <input id="customerEmail" name="customerEmail" type="email" required placeholder="jean@exemple.fr" />
-
-        <label for="durationHours">Durée d'accès</label>
-        <select id="durationHours" name="durationHours">
-          <option value="2">2 heures</option>
-          <option value="4" selected>4 heures</option>
-          <option value="8">8 heures</option>
-          <option value="12">12 heures</option>
-        </select>
-
+        <div class="form-grid">
+          <div>
+            <label for="customerName">Nom complet</label>
+            <input id="customerName" name="customerName" type="text" required placeholder="Jean Dupont" />
+          </div>
+          <div>
+            <label for="customerEmail">Adresse e-mail</label>
+            <input id="customerEmail" name="customerEmail" type="email" required placeholder="jean@exemple.fr" />
+          </div>
+          <div>
+            <label for="durationHours">Durée d'accès</label>
+            <select id="durationHours" name="durationHours">
+              <option value="2">2 heures</option>
+              <option value="4" selected>4 heures</option>
+              <option value="8">8 heures</option>
+              <option value="12">12 heures</option>
+            </select>
+          </div>
+        </div>
         <button type="submit">
-          <%= flags.stripeMock ? 'Générer le Pass (Mode Test Local)' : 'Payer avec Stripe' %>
+          <%= flags.stripeMock ? 'Générer mon Pass (Mode Test Local)' : 'Payer avec Stripe' %>
         </button>
       </form>
-    </div>
-  </div>
+    </section>
+  </main>
 </body>
 </html>

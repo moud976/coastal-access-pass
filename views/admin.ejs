@@ -5,41 +5,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Administration — Pass Accès Littoral</title>
   <style>
-    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
-    body { margin: 0; padding: 2rem 1rem; }
-    .container { max-width: 980px; margin: 0 auto; display: grid; gap: 1.5rem; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
+    :root {
+      --navy: #0b1f3a;
+      --ocean: #0284c7;
+      --border: #dbeafe;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f7ff 280px, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    .topbar {
+      background: var(--navy);
+      color: #fff;
+      padding: 1.25rem 1.5rem;
+    }
+    .topbar-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .topbar a { color: #bae6fd; text-decoration: none; font-size: 0.9rem; font-weight: 600; }
+    .topbar h1 { margin: 0.2rem 0 0; font-size: 1.35rem; }
+    .container { max-width: 1020px; margin: 1.5rem auto 3rem; padding: 0 1rem; display: grid; gap: 1.25rem; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+      box-shadow: 0 6px 20px -12px rgba(11, 31, 58, 0.14);
+      overflow-x: auto;
+    }
+    h2 { margin: 0 0 0.85rem; color: var(--navy); font-size: 1.1rem; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 0.55rem 0.5rem; border-bottom: 1px solid #e2e8f0; }
-    input[type="password"], input[type="file"] { padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px; }
-    button { background: #0284c7; color: #fff; border: none; padding: 0.5rem 0.9rem; border-radius: 6px; cursor: pointer; font-weight: 600; }
+    th, td { text-align: left; padding: 0.6rem 0.5rem; border-bottom: 1px solid #f1f5f9; }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    input[type="password"], input[type="file"] { padding: 0.55rem 0.75rem; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: var(--ocean); color: #fff; border: none; padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
     button.danger { background: #dc2626; }
-    .error { background: #fee2e2; color: #991b1b; padding: 0.75rem 1rem; border-radius: 8px; }
-    .notice { background: #dcfce7; color: #166534; padding: 0.75rem 1rem; border-radius: 8px; }
-    a { color: #0284c7; text-decoration: none; }
+    button.ghost { background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28); }
+    .error { background: #fee2e2; color: #991b1b; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 500; }
+    .notice { background: #dcfce7; color: #166534; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 500; }
+    a { color: var(--ocean); text-decoration: none; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div>
         <a href="/">← Retour accueil</a>
-        <h1 style="margin: 0.25rem 0 0;">Administration</h1>
+        <h1>⚓ Administration — Pass Accès Littoral</h1>
       </div>
       <% if (authenticated) { %>
         <form action="/admin/logout" method="POST">
-          <button type="submit">Déconnexion</button>
+          <button type="submit" class="ghost">Déconnexion</button>
         </form>
       <% } %>
     </div>
+  </header>
 
+  <main class="container">
     <% if (error) { %><div class="error"><%= error %></div><% } %>
     <% if (notice) { %><div class="notice"><%= notice %></div><% } %>
 
     <% if (!authenticated) { %>
       <div class="card">
         <h2>Connexion Administrateur</h2>
-        <form action="/admin/login" method="POST" style="display: flex; gap: 0.75rem; align-items: center;">
+        <form action="/admin/login" method="POST" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
           <input type="password" name="password" placeholder="Mot de passe admin" required />
           <button type="submit">Se connecter</button>
         </form>
@@ -47,8 +86,8 @@
     <% } else { %>
       <div class="card">
         <h2>Importer des marées (CSV)</h2>
-        <p style="font-size: 0.85rem; color: #475569;">Format attendu : <code>date,time,type,height,coefficient</code> (ex: <code>2026-12-24,08:30,high,11.2,88</code>)</p>
-        <form action="/admin/tides/upload" method="POST" enctype="multipart/form-data" style="display: flex; gap: 0.75rem; align-items: center;">
+        <p style="font-size: 0.85rem; color: var(--muted);">Format attendu : <code>date,time,type,height,coefficient</code> (ex : <code>2026-12-24,08:30,high,11.2,88</code>)</p>
+        <form action="/admin/tides/upload" method="POST" enctype="multipart/form-data" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center;">
           <input type="file" name="tideCsv" accept=".csv,text/csv" required />
           <button type="submit">Importer CSV</button>
         </form>
@@ -71,7 +110,7 @@
             <% passes.forEach(p => { %>
               <tr>
                 <td><a href="/pass/<%= p.id %>"><%= p.id.slice(0, 8) %></a></td>
-                <td><%= p.customer_name %><br /><small><%= p.customer_email %></small></td>
+                <td><%= p.customer_name %><br /><small style="color: var(--muted);"><%= p.customer_email %></small></td>
                 <td><%= p.status %></td>
                 <td><code><%= p.pin_code || '-' %></code></td>
                 <td><%= new Date(p.valid_until).toLocaleString('fr-FR') %></td>
@@ -108,6 +147,6 @@
         </table>
       </div>
     <% } %>
-  </div>
+  </main>
 </body>
 </html>

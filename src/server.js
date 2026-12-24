@@ -7,6 +7,7 @@ import express from 'express';
 import session from 'express-session';
 import helmet from 'helmet';
 import multer from 'multer';
+import QRCode from 'qrcode';
 import Stripe from 'stripe';
 import { z } from 'zod';
 
@@ -274,17 +275,26 @@ app.get('/checkout/success', async (req, res) => {
   return res.redirect(`/pass/${pass.id}`);
 });
 
-app.get('/pass/:id', (req, res) => {
+app.get('/pass/:id', async (req, res) => {
   const pass = getPassById(req.params.id);
   if (!pass) {
     return res.status(404).send('Pass introuvable');
   }
   const solar = getSolarStatus();
   const tide = getTideInfo();
+  const passUrl = `${BASE_URL}/pass/${pass.id}`;
+  const qrSvg = await QRCode.toString(passUrl, {
+    type: 'svg',
+    margin: 1,
+    width: 164,
+    color: { dark: '#0f172a', light: '#ffffff' },
+  });
   return res.render('pass', {
     pass,
     solar,
     tide,
+    qrSvg,
+    passUrl,
     flags: getFlags(),
   });
 });

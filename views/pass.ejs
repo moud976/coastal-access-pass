@@ -5,46 +5,146 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Votre Pass d'Accès</title>
   <style>
-    :root { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; }
-    body { margin: 0; padding: 2rem 1rem; }
-    .container { max-width: 620px; margin: 0 auto; }
-    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; box-shadow: 0 1px 3px rgba(0,0,0,.05); }
-    .pin-box { background: #0f172a; color: #38bdf8; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.25rem; text-align: center; padding: 1.25rem; border-radius: 10px; margin: 1.25rem 0; }
-    .status { display: inline-block; padding: 0.25rem 0.65rem; border-radius: 999px; font-weight: 600; font-size: 0.85rem; }
+    :root {
+      --navy: #0b1f3a;
+      --ocean: #0284c7;
+      --border: #dbeafe;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 2rem 1rem;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #0f172a;
+      background: linear-gradient(180deg, #e0f2fe 0%, #f0f7ff 45%, #f8fafc 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 1.75rem;
+      box-shadow: 0 12px 30px -14px rgba(11, 31, 58, 0.16);
+    }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+    a { color: var(--ocean); text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    h1 { margin: 0 0 0.5rem; font-size: 1.5rem; color: var(--navy); }
+    .status { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
     .status.active { background: #dcfce7; color: #166534; }
     .status.revoked { background: #fee2e2; color: #991b1b; }
     .status.pending { background: #fef3c7; color: #92400e; }
-    a { color: #0284c7; text-decoration: none; }
+    .access-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.25rem;
+      align-items: center;
+      margin: 1.5rem 0;
+      padding: 1.25rem;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--navy) 0%, #0f3a60 100%);
+      color: #fff;
+    }
+    @media (max-width: 560px) {
+      .access-grid { grid-template-columns: 1fr; text-align: center; }
+      .qr-wrap { margin: 0 auto; }
+    }
+    .pin-label { font-size: 0.82rem; color: #bae6fd; text-transform: uppercase; letter-spacing: 0.08em; }
+    .pin-code { font-size: 2.5rem; font-weight: 800; letter-spacing: 0.28rem; color: #38bdf8; margin: 0.35rem 0 0.75rem; }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(186, 230, 253, 0.4);
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .qr-wrap {
+      background: #fff;
+      padding: 0.5rem;
+      border-radius: 12px;
+      width: fit-content;
+      line-height: 0;
+    }
+    .details { display: grid; gap: 0.55rem; font-size: 0.95rem; }
+    .detail-row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid #f1f5f9; }
+    .detail-row:last-child { border-bottom: none; }
+    .detail-row span { color: var(--muted); }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="card">
-      <p><a href="/">← Retour à l'accueil</a></p>
-      <h1>Pass d'accès #<%= pass.id.slice(0, 8) %></h1>
-      <p>
-        Statut :
+      <div class="top-bar">
+        <a href="/">← Retour à l'accueil</a>
         <span class="status <%= pass.status %>"><%= pass.status.toUpperCase() %></span>
-      </p>
+      </div>
+      <h1>⚓ Pass d'accès #<%= pass.id.slice(0, 8) %></h1>
 
       <% if (pass.status === 'active' && pass.pin_code) { %>
-        <div class="pin-box"><%= pass.pin_code %></div>
-        <p style="text-align: center; color: #475569; font-size: 0.9rem;">
-          Code PIN igloohome <%= flags.iglooMock ? '(simulé localement)' : '' %>
-        </p>
+        <div class="access-grid">
+          <div>
+            <div class="pin-label">Code PIN igloohome <%= flags.iglooMock ? '(simulé)' : '' %></div>
+            <div class="pin-code" id="pinValue"><%= pass.pin_code %></div>
+            <button type="button" class="copy-btn" id="copyPinBtn">Copier le code PIN</button>
+          </div>
+          <div class="qr-wrap" aria-label="QR Code du pass">
+            <%- qrSvg %>
+          </div>
+        </div>
       <% } else if (pass.status === 'revoked') { %>
-        <p style="color: #991b1b; font-weight: 600;">Ce pass a été révoqué.</p>
+        <p style="background: #fee2e2; color: #991b1b; padding: 1rem; border-radius: 10px; font-weight: 600;">
+          Ce pass a été révoqué et le code PIN n'est plus valide.
+        </p>
       <% } else { %>
-        <p>En attente de confirmation du paiement...</p>
+        <p style="background: #fef3c7; color: #92400e; padding: 1rem; border-radius: 10px;">
+          En attente de confirmation du paiement...
+        </p>
       <% } %>
 
-      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 1.25rem 0;" />
-      <p><strong>Titulaire :</strong> <%= pass.customer_name %> (<%= pass.customer_email %>)</p>
-      <p><strong>Valide du :</strong> <%= new Date(pass.valid_from).toLocaleString('fr-FR') %></p>
-      <p><strong>Valide jusqu'au :</strong> <%= new Date(pass.valid_until).toLocaleString('fr-FR') %></p>
-      <p><strong>Heures solaires :</strong> <%= solar.sunriseFormatted %> – <%= solar.sunsetFormatted %></p>
-      <p><strong>Coefficient de marée :</strong> <%= tide.coefficient %></p>
+      <div class="details">
+        <div class="detail-row">
+          <span>Titulaire</span>
+          <strong><%= pass.customer_name %> (<%= pass.customer_email %>)</strong>
+        </div>
+        <div class="detail-row">
+          <span>Valide du</span>
+          <strong><%= new Date(pass.valid_from).toLocaleString('fr-FR') %></strong>
+        </div>
+        <div class="detail-row">
+          <span>Valide jusqu'au</span>
+          <strong><%= new Date(pass.valid_until).toLocaleString('fr-FR') %></strong>
+        </div>
+        <div class="detail-row">
+          <span>Heures solaires</span>
+          <strong><%= solar.sunriseFormatted %> – <%= solar.sunsetFormatted %></strong>
+        </div>
+        <div class="detail-row">
+          <span>Coefficient de marée</span>
+          <strong><%= tide.coefficient %></strong>
+        </div>
+      </div>
     </div>
   </div>
+
+  <script>
+    const btn = document.getElementById('copyPinBtn');
+    const pinEl = document.getElementById('pinValue');
+    if (btn && pinEl) {
+      btn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(pinEl.textContent.trim());
+          btn.textContent = 'Code PIN copié ✓';
+          setTimeout(() => { btn.textContent = 'Copier le code PIN'; }, 2000);
+        } catch {
+          btn.textContent = 'Sélectionnez le code';
+        }
+      });
+    }
+  </script>
 </body>
 </html>

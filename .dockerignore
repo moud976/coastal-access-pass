@@ -1,0 +1,17 @@
+node_modules
+.env
+data
+uploads
+.git
+.gitignore
+*.log
+.android
+.cache
+.gemini
+.gradle
+.npm
+.bash_logout
+.bashrc
+.profile
+.gitconfig
+.ssh
