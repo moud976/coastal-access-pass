@@ -137,6 +137,8 @@ function requireAdmin(req, res, next) {
   return res.redirect('/admin');
 }
 
+app.get('/favicon.ico', (_req, res) => res.status(204).end());
+
 app.get('/health', (_req, res) => {
   res.json({
     ok: true,

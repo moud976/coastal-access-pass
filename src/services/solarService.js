@@ -19,14 +19,16 @@ export function getSolarStatus(date = new Date()) {
   const sunset = times.sunset;
   const withinSolarHours = date >= sunrise && date <= sunset;
 
+  const timeZone = process.env.STATION_TIMEZONE || 'Europe/Paris';
   const formatTime = (d) =>
     d instanceof Date && !Number.isNaN(d.getTime())
-      ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+      ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone })
       : '--:--';
 
   return {
     lat,
     lon,
+    timeZone,
     sunrise: sunrise.toISOString(),
     sunset: sunset.toISOString(),
     sunriseFormatted: formatTime(sunrise),
