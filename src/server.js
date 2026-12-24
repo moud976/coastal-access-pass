@@ -118,10 +118,10 @@ app.use(
 );
 
 const TARIFFS = [
-  { hours: 2, label: '2 heures — Découverte', priceCents: 1000 },
-  { hours: 4, label: '4 heures — Demi-journée', priceCents: 1500 },
-  { hours: 8, label: '8 heures — Grande sortie', priceCents: 2400 },
-  { hours: 12, label: '12 heures — Journée complète', priceCents: 3200 },
+  { hours: 1, label: '1 heure — Express lagon', priceCents: 1000 },
+  { hours: 2, label: '2 heures — Balade lagon', priceCents: 1500 },
+  { hours: 4, label: '4 heures — Demi-journée', priceCents: 2200 },
+  { hours: 8, label: '8 heures — Journée complète', priceCents: 3000 },
 ];
 
 const checkoutSchema = z.object({
