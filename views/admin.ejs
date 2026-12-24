@@ -100,6 +100,7 @@
             <tr>
               <th>ID</th>
               <th>Client</th>
+              <th>Montant</th>
               <th>Statut</th>
               <th>PIN</th>
               <th>Validité</th>
@@ -111,6 +112,7 @@
               <tr>
                 <td><a href="/pass/<%= p.id %>"><%= p.id.slice(0, 8) %></a></td>
                 <td><%= p.customer_name %><br /><small style="color: var(--muted);"><%= p.customer_email %></small></td>
+                <td><strong><%= (p.amount_cents / 100).toFixed(2) %> €</strong></td>
                 <td><%= p.status %></td>
                 <td><code><%= p.pin_code || '-' %></code></td>
                 <td><%= new Date(p.valid_until).toLocaleString('fr-FR') %></td>

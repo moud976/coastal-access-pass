@@ -183,11 +183,19 @@
     <section class="card">
       <h2>
         🔑 Commander un Pass
-        <span class="price-pill"><%= (priceCents / 100).toFixed(2) %> €</span>
+        <span class="price-pill" id="pricePill">15.00 €</span>
       </h2>
       <% if (error) { %>
         <div class="error"><%= error %></div>
       <% } %>
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem; margin-bottom: 1.15rem;">
+        <% tariffs.forEach(t => { %>
+          <div style="border: 1px solid var(--border); background: #f8fafc; border-radius: 10px; padding: 0.65rem 0.85rem;">
+            <div style="font-weight: 700; color: var(--navy); font-size: 0.92rem;"><%= t.hours %> heures</div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--ocean-dark);"><%= (t.priceCents / 100).toFixed(2) %> €</div>
+          </div>
+        <% }) %>
+      </div>
       <form action="/checkout" method="POST">
         <div class="form-grid">
           <div>
@@ -199,12 +207,13 @@
             <input id="customerEmail" name="customerEmail" type="email" required placeholder="jean@exemple.fr" />
           </div>
           <div>
-            <label for="durationHours">Durée d'accès</label>
+            <label for="durationHours">Formule &amp; durée</label>
             <select id="durationHours" name="durationHours">
-              <option value="2">2 heures</option>
-              <option value="4" selected>4 heures</option>
-              <option value="8">8 heures</option>
-              <option value="12">12 heures</option>
+              <% tariffs.forEach(t => { %>
+                <option value="<%= t.hours %>" data-price="<%= (t.priceCents / 100).toFixed(2) %>" <%= t.hours === 4 ? 'selected' : '' %>>
+                  <%= t.label %> (<%= (t.priceCents / 100).toFixed(2) %> €)
+                </option>
+              <% }) %>
             </select>
           </div>
         </div>
@@ -214,5 +223,19 @@
       </form>
     </section>
   </main>
+  <script>
+    const durationSelect = document.getElementById('durationHours');
+    const pricePill = document.getElementById('pricePill');
+    if (durationSelect && pricePill) {
+      const syncPrice = () => {
+        const opt = durationSelect.options[durationSelect.selectedIndex];
+        if (opt && opt.dataset.price) {
+          pricePill.textContent = opt.dataset.price + ' €';
+        }
+      };
+      durationSelect.addEventListener('change', syncPrice);
+      syncPrice();
+    }
+  </script>
 </body>
 </html>

@@ -117,10 +117,21 @@ app.use(
   })
 );
 
+const TARIFFS = [
+  { hours: 2, label: '2 heures — Découverte', priceCents: 1000 },
+  { hours: 4, label: '4 heures — Demi-journée', priceCents: 1500 },
+  { hours: 8, label: '8 heures — Grande sortie', priceCents: 2400 },
+  { hours: 12, label: '12 heures — Journée complète', priceCents: 3200 },
+];
+
 const checkoutSchema = z.object({
   customerName: z.string().trim().min(2, 'Nom requis (min 2 caractères)').max(80),
   customerEmail: z.string().trim().email('Adresse e-mail invalide'),
-  durationHours: z.coerce.number().int().min(1).max(24).default(4),
+  durationHours: z.coerce
+    .number()
+    .int()
+    .refine((h) => TARIFFS.some((t) => t.hours === h), 'Durée tarifaire invalide')
+    .default(4),
 });
 
 function getFlags() {
@@ -154,6 +165,7 @@ app.get('/', (req, res) => {
   res.render('index', {
     solar,
     tide,
+    tariffs: TARIFFS,
     priceCents: PASS_PRICE_CENTS,
     flags: getFlags(),
     error: req.query.error || null,
@@ -175,10 +187,11 @@ app.post('/checkout', async (req, res) => {
   }
 
   const { customerName, customerEmail, durationHours } = parsed.data;
+  const tariff = TARIFFS.find((t) => t.hours === durationHours);
+  const amountCents = tariff ? tariff.priceCents : PASS_PRICE_CENTS;
   const passId = crypto.randomUUID();
   const now = new Date();
   const validUntil = new Date(now.getTime() + durationHours * 60 * 60 * 1000);
-  const amountCents = PASS_PRICE_CENTS;
 
   try {
     if (STRIPE_MOCK || !stripe) {

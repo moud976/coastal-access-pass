@@ -112,6 +112,10 @@
           <strong><%= pass.customer_name %> (<%= pass.customer_email %>)</strong>
         </div>
         <div class="detail-row">
+          <span>Tarif</span>
+          <strong><%= (pass.amount_cents / 100).toFixed(2) %> €</strong>
+        </div>
+        <div class="detail-row">
           <span>Valide du</span>
           <strong><%= new Date(pass.valid_from).toLocaleString('fr-FR') %></strong>
         </div>
